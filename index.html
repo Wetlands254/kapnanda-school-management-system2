@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kapnanda Junior School Management System</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --primary:#075985;
+ --secondary:#0f766e;
+ --green:#15803d;
+ --orange:#ea580c;
+ --red:#dc2626;
+ --purple:#7e22ce;
+ --dark:#0f172a;
+ --light:#f1f5f9;
+ --white:#fff;
+ --border:#e2e8f0;
+}
+body{
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ background:#f1f5f9;
+ color:#172033;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+ width:250px;
+ background:linear-gradient(180deg,#082f49,#075985);
+ color:white;
+ position:fixed;
+ left:0;
+ top:0;
+ bottom:0;
+ z-index:20;
+ overflow-y:auto;
+}
+.logo{
+ padding:22px 18px;
+ border-bottom:1px solid rgba(255,255,255,.15);
+ text-align:center;
+}
+.logo h1{font-size:20px;margin:8px 0 3px}
+.logo p{font-size:11px;margin:0;opacity:.8}
+.logo-icon{
+ width:60px;height:60px;
+ margin:auto;
+ border-radius:50%;
+ background:white;
+ color:#075985;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:28px;
+ font-weight:bold;
+}
+.nav{padding:14px 10px}
+.nav button{
+ width:100%;
+ background:transparent;
+ color:#dbeafe;
+ border:0;
+ padding:13px 14px;
+ text-align:left;
+ border-radius:9px;
+ margin-bottom:4px;
+ font-size:14px;
+}
+.nav button:hover,.nav button.active{
+ background:rgba(255,255,255,.15);
+ color:white;
+}
+.nav span{display:inline-block;width:28px}
+
+/* MAIN */
+.main{
+ margin-left:250px;
+ width:calc(100% - 250px);
+ min-height:100vh;
+}
+.topbar{
+ height:70px;
+ background:white;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 25px;
+ position:sticky;
+ top:0;
+ z-index:10;
+}
+.topbar h2{margin:0;font-size:20px}
+.menu-btn{
+ display:none;
+ border:0;
+ background:#e2e8f0;
+ padding:8px 12px;
+ border-radius:7px;
+}
+.status{
+ padding:7px 12px;
+ border-radius:20px;
+ background:#dcfce7;
+ color:#166534;
+ font-size:12px;
+}
+.content{padding:25px}
+
+/* CARDS */
+.cards{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:16px;
+ margin-bottom:22px;
+}
+.card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:20px;
+ box-shadow:0 2px 7px rgba(0,0,0,.04);
+}
+.stat-card{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.stat-icon{
+ width:50px;height:50px;
+ border-radius:12px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:25px;
+}
+.blue{background:#dbeafe;color:#1d4ed8}
+.green{background:#dcfce7;color:#15803d}
+.orange{background:#ffedd5;color:#c2410c}
+.purple{background:#f3e8ff;color:#7e22ce}
+.stat-number{font-size:28px;font-weight:bold;margin-top:5px}
+.stat-label{font-size:12px;color:#64748b}
+
+/* SECTIONS */
+.page{display:none}
+.page.active{display:block}
+.section-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:15px;
+}
+.section-title h3{margin:0}
+.btn{
+ border:0;
+ border-radius:8px;
+ padding:10px 15px;
+ font-weight:bold;
+}
+.btn-primary{background:var(--primary);color:white}
+.btn-green{background:var(--green);color:white}
+.btn-orange{background:var(--orange);color:white}
+.btn-red{background:var(--red);color:white}
+.btn-gray{background:#e2e8f0;color:#334155}
+.btn-purple{background:var(--purple);color:white}
+.btn:hover{opacity:.9}
+
+.grid-2{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:18px;
+}
+.grid-3{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:15px;
+}
+
+/* FORMS */
+.form-card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:20px;
+ margin-bottom:20px;
+}
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:14px;
+}
+.form-group label{
+ display:block;
+ font-size:12px;
+ font-weight:bold;
+ margin-bottom:6px;
+ color:#475569;
+}
+input,select,textarea{
+ width:100%;
+ padding:10px 11px;
+ border:1px solid #cbd5e1;
+ border-radius:7px;
+ background:white;
+ outline:none;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:#0284c7;
+ box-shadow:0 0 0 2px #bae6fd;
+}
+textarea{min-height:100px;resize:vertical}
+.full{grid-column:1/-1}
+.form-actions{
+ margin-top:15px;
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+}
+
+/* TABLE */
+.table-card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:14px;
+ overflow:hidden;
+}
+.table-head{
+ padding:15px;
+ display:flex;
+ gap:10px;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid var(--border);
+}
+.table-wrap{overflow:auto}
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:700px;
+}
+th,td{
+ padding:10px 9px;
+ border-bottom:1px solid #e2e8f0;
+ text-align:left;
+ font-size:13px;
+}
+th{
+ background:#f8fafc;
+ color:#334155;
+ font-size:12px;
+}
+tr:hover td{background:#f8fafc}
+.badge{
+ padding:4px 8px;
+ border-radius:20px;
+ font-size:11px;
+ font-weight:bold;
+ display:inline-block;
+}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-orange{background:#ffedd5;color:#9a3412}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-purple{background:#f3e8ff;color:#6b21a8}
+
+/* DASHBOARD */
+.hero{
+ background:linear-gradient(135deg,#075985,#0f766e);
+ color:white;
+ border-radius:15px;
+ padding:25px;
+ margin-bottom:20px;
+}
+.hero h2{margin:0 0 8px;font-size:25px}
+.hero p{margin:0;opacity:.9}
+.quick{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:12px;
+ margin-top:20px;
+}
+.quick button{
+ background:white;
+ color:#0f172a;
+ border:0;
+ padding:14px;
+ border-radius:9px;
+ font-weight:bold;
+}
+
+/* PRINT AREA */
+.print-preview{
+ background:white;
+ padding:30px;
+ border:1px solid #ddd;
+}
+.school-heading{
+ text-align:center;
+ border-bottom:3px solid #075985;
+ padding-bottom:12px;
+ margin-bottom:20px;
+}
+.school-heading h1{margin:0;color:#075985;font-size:25px}
+.school-heading h2{margin:5px 0;font-size:18px}
+.school-heading p{margin:3px;font-size:12px}
+
+/* MODAL */
+.modal{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.55);
+ display:none;
+ align-items:center;
+ justify-content:center;
+ z-index:100;
+ padding:15px;
+}
+.modal.show{display:flex}
+.modal-box{
+ background:white;
+ width:100%;
+ max-width:650px;
+ max-height:90vh;
+ overflow:auto;
+ border-radius:14px;
+ padding:22px;
+}
+.modal-header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:15px;
+}
+.close{
+ background:#fee2e2;
+ border:0;
+ color:#991b1b;
+ border-radius:50%;
+ width:35px;height:35px;
+}
+
+/* MOBILE */
+@media(max-width:900px){
+ .sidebar{
+  transform:translateX(-100%);
+  transition:.25s;
+ }
+ .sidebar.open{transform:translateX(0)}
+ .main{
+  margin-left:0;
+  width:100%;
+ }
+ .menu-btn{display:block}
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .quick{grid-template-columns:repeat(2,1fr)}
+ .grid-3{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .content{padding:13px}
+ .topbar{padding:0 13px}
+ .cards{grid-template-columns:1fr 1fr;gap:8px}
+ .card{padding:13px}
+ .stat-number{font-size:22px}
+ .form-grid,.grid-2{grid-template-columns:1fr}
+ .hero h2{font-size:20px}
+ .quick{grid-template-columns:1fr 1fr}
+}
+
+/* PRINT */
+@media print{
+ body{background:white}
+ .sidebar,.topbar,.no-print{display:none!important}
+ .main{margin:0;width:100%}
+ .content{padding:0}
+ .page{display:none!important}
+ #printArea{display:block!important}
+ .print-preview{border:0;padding:0}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+ <div class="logo">
+   <div class="logo-icon">K</div>
+   <h1>KAPNANDA JUNIOR SCHOOL</h1>
+   <p>SCHOOL MANAGEMENT SYSTEM</p>
+ </div>
+
+ <div class="nav">
+  <button class="active" onclick="showPage('dashboard',this)"><span>🏠</span>Dashboard</button>
+  <button onclick="showPage('learners',this)"><span>👨‍🎓</span>Learners</button>
+  <button onclick="showPage('teachers',this)"><span>👩‍🏫</span>Teachers</button>
+  <button onclick="showPage('fees',this)"><span>💰</span>Fees & Payments</button>
+  <button onclick="showPage('marks',this)"><span>📊</span>Examinations</button>
+  <button onclick="showPage('analysis',this)"><span>📈</span>Exam Analysis</button>
+  <button onclick="showPage('attendance',this)"><span>📅</span>Attendance</button>
+  <button onclick="showPage('newsletter',this)"><span>📰</span>Newsletters</button>
+  <button onclick="showPage('reports',this)"><span>🖨️</span>Print Centre</button>
+ </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+ <div style="display:flex;align-items:center;gap:12px">
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <h2 id="pageTitle">Dashboard</h2>
+ </div>
+ <div class="status">● System Ready</div>
+</header>
+
+<div class="content">
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+
+ <div class="hero">
+  <h2>Kapnanda Junior School</h2>
+  <p>Modern School Management & Academic Information System</p>
+
+  <div class="quick">
+   <button onclick="showPage('learners')">➕ Add Learner</button>
+   <button onclick="showPage('marks')">📝 Enter Marks</button>
+   <button onclick="showPage('fees')">💰 Record Payment</button>
+   <button onclick="showPage('reports')">🖨️ Print Reports</button>
+  </div>
+ </div>
+
+ <div class="cards">
+  <div class="card stat-card">
+   <div>
+    <div class="stat-label">TOTAL LEARNERS</div>
+    <div class="stat-number" id="dashLearners">0</div>
+   </div>
+   <div class="stat-icon blue">👨‍🎓</div>
+  </div>
+
+  <div class="card stat-card">
+   <div>
+    <div class="stat-label">TEACHERS</div>
+    <div class="stat-number" id="dashTeachers">0</div>
+   </div>
+   <div class="stat-icon green">👩‍🏫</div>
+  </div>
+
+  <div class="card stat-card">
+   <div>
+    <div class="stat-label">TOTAL PAYMENTS</div>
+    <div class="stat-number" id="dashPayments">0</div>
+   </div>
+   <div class="stat-icon orange">💰</div>
+  </div>
+
+  <div class="card stat-card">
+   <div>
+    <div class="stat-label">MARKS ENTERED</div>
+    <div class="stat-number" id="dashMarks">0</div>
+   </div>
+   <div class="stat-icon purple">📊</div>
+  </div>
+ </div>
+
+ <div class="grid-2">
+  <div class="card">
+   <h3>School Information</h3>
+   <p><b>Name:</b> Kapnanda Junior School</p>
+   <p><b>System:</b> School Management System</p>
+   <p><b>Grades:</b> Grade 7, Grade 8, Grade 9</p>
+   <p><b>Database:</b> <span id="dbStatus">Local storage</span></p>
+  </div>
+
+  <div class="card">
+   <h3>Grading Scale</h3>
+   <p>🟢 EE1 — 41–50</p>
+   <p>🟢 EE2 — 36–40</p>
+   <p>🟢 ME1 — 31–35</p>
+   <p>🟢 ME2 — 25–30</p>
+   <p>🟠 AE1 — 21–24.9</p>
+   <p>🟠 AE2 — 15–20</p>
+   <p>🔴 BE1 — 6–14</p>
+   <p>🔵 BE2 — 0–5</p>
+  </div>
+ </div>
+</section>
+
+<!-- LEARNERS -->
+<section id="learners" class="page">
+
+ <div class="section-title">
+  <h3>Learner Management</h3>
+  <button class="btn btn-primary" onclick="openModal('learnerModal')">➕ Add Learner</button>
+ </div>
+
+ <div class="table-card">
+  <div class="table-head">
+   <b>Registered Learners</b>
+   <input id="learnerSearch" placeholder="Search learner..." oninput="renderLearners()" style="max-width:250px">
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Admission No.</th>
+      <th>Name</th>
+      <th>Grade</th>
+      <th>Gender</th>
+      <th>Guardian</th>
+      <th>Phone</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="learnersTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- TEACHERS -->
+<section id="teachers" class="page">
+
+ <div class="section-title">
+  <h3>Teacher Management</h3>
+  <button class="btn btn-primary" onclick="openModal('teacherModal')">➕ Add Teacher</button>
+ </div>
+
+ <div class="table-card">
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Teacher</th>
+      <th>Grade</th>
+      <th>Subject</th>
+      <th>Class Teacher</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="teachersTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- FEES -->
+<section id="fees" class="page">
+
+ <div class="section-title">
+  <h3>Fees & Payments</h3>
+  <div>
+   <button class="btn btn-gray" onclick="openModal('feeStructureModal')">⚙ Fee Structure</button>
+   <button class="btn btn-green" onclick="openModal('paymentModal')">➕ Payment</button>
+  </div>
+ </div>
+
+ <div class="cards">
+  <div class="card">
+   <div class="stat-label">TOTAL COLLECTED</div>
+   <div class="stat-number" id="totalCollected">KES 0</div>
+  </div>
+  <div class="card">
+   <div class="stat-label">PAYMENTS</div>
+   <div class="stat-number" id="paymentCount">0</div>
+  </div>
+ </div>
+
+ <div class="table-card">
+  <div class="table-head">
+   <b>Payment Records</b>
+   <input id="paymentSearch" placeholder="Search admission no..." oninput="renderPayments()" style="max-width:240px">
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Receipt</th>
+      <th>Admission</th>
+      <th>Amount</th>
+      <th>Term</th>
+      <th>Date</th>
+      <th>Method</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="paymentsTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- MARKS -->
+<section id="marks" class="page">
+
+ <div class="section-title">
+  <h3>Examination & Marks</h3>
+  <button class="btn btn-primary" onclick="openModal('marksModal')">➕ Enter Marks</button>
+ </div>
+
+ <div class="form-card">
+  <div class="form-grid">
+   <div class="form-group">
+    <label>Grade</label>
+    <select id="analysisGrade">
+     <option>Grade 7</option>
+     <option>Grade 8</option>
+     <option>Grade 9</option>
+    </select>
+   </div>
+   <div class="form-group">
+    <label>Term</label>
+    <select id="analysisTerm">
+     <option>Term 1</option>
+     <option>Term 2</option>
+     <option>Term 3</option>
+    </select>
+   </div>
+  </div>
+ </div>
+
+ <div class="table-card">
+  <div class="table-head"><b>Marks Records</b></div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Admission</th>
+      <th>Grade</th>
+      <th>Term</th>
+      <th>Subject</th>
+      <th>Score</th>
+      <th>Out Of</th>
+      <th>Grade</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="marksTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- ANALYSIS -->
+<section id="analysis" class="page">
+
+ <div class="section-title">
+  <h3>Examination Analysis</h3>
+  <button class="btn btn-primary" onclick="generateAnalysis()">🔄 Generate Analysis</button>
+ </div>
+
+ <div class="form-card">
+  <div class="form-grid">
+   <div class="form-group">
+    <label>Grade</label>
+    <select id="reportGrade">
+     <option>Grade 7</option>
+     <option>Grade 8</option>
+     <option>Grade 9</option>
+    </select>
+   </div>
+   <div class="form-group">
+    <label>Term</label>
+    <select id="reportTerm">
+     <option>Term 1</option>
+     <option>Term 2</option>
+     <option>Term 3</option>
+    </select>
+   </div>
+  </div>
+ </div>
+
+ <div id="analysisOutput"></div>
+</section>
+
+<!-- ATTENDANCE -->
+<section id="attendance" class="page">
+
+ <div class="section-title">
+  <h3>Attendance</h3>
+  <button class="btn btn-primary" onclick="openModal('attendanceModal')">➕ Record Attendance</button>
+ </div>
+
+ <div class="table-card">
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Date</th>
+      <th>Admission</th>
+      <th>Grade</th>
+      <th>Status</th>
+      <th>Remark</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="attendanceTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter" class="page">
+
+ <div class="section-title">
+  <h3>School Newsletter</h3>
+  <button class="btn btn-primary" onclick="openModal('newsletterModal')">➕ Create Newsletter</button>
+ </div>
+
+ <div id="newsletterList"></div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="page">
+
+ <div class="section-title">
+  <h3>Print Centre</h3>
+ </div>
+
+ <div class="grid-3">
+
+  <div class="card">
+   <h3>📊 Exam Analysis</h3>
+   <p>Generate a professional printable examination analysis.</p>
+   <button class="btn btn-primary" onclick="showPage('analysis')">Open Analysis</button>
+  </div>
+
+  <div class="card">
+   <h3>💰 Fee Statement</h3>
+   <p>Print a learner's fee payment statement.</p>
+   <button class="btn btn-green" onclick="openModal('statementModal')">Print Statement</button>
+  </div>
+
+  <div class="card">
+   <h3>🧾 Receipt</h3>
+   <p>Print individual payment receipts.</p>
+   <button class="btn btn-orange" onclick="openModal('receiptModal')">Print Receipt</button>
+  </div>
+
+  <div class="card">
+   <h3>📰 Newsletter</h3>
+   <p>Create and print school newsletters.</p>
+   <button class="btn btn-purple" onclick="showPage('newsletter')">Open Newsletters</button>
+  </div>
+
+  <div class="card">
+   <h3>👨‍🎓 Learner List</h3>
+   <p>Print the complete learner register.</p>
+   <button class="btn btn-primary" onclick="printLearners()">Print Learners</button>
+  </div>
+
+ </div>
+
+ <div id="printArea" class="print-preview" style="display:none"></div>
+
+</section>
+
+</div>
+</main>
+</div>
+
+<!-- LEARNER MODAL -->
+<div class="modal" id="learnerModal">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h3>Add Learner</h3>
+   <button class="close" onclick="closeModal('learnerModal')">×</button>
+  </div>
+
+  <form onsubmit="saveLearner(event)">
+   <div class="form-grid">
+    <div class="form-group">
+     <label>Admission Number *</label>
+     <input id="lAdmission" required>
+    </div>
+    <div class="form-group">
+     <label>Full Name *</label>
+     <input id="lName" required>
+    </div>
+    <div class="form-group">
+     <label>Grade *</label>
+     <select id="lGrade">
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Gender</label>
+     <select id="lGender">
+      <option>Male</option>
+      <option>Female</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Guardian</label>
+     <input id="lGuardian">
+    </div>
+    <div class="form-group">
+     <label>Phone</label>
+     <input id="lPhone">
+    </div>
+   </div>
+   <div class="form-actions">
+    <button class="btn btn-primary">Save Learner</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- TEACHER MODAL -->
+<div class="modal" id="teacherModal">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h3>Add Teacher</h3>
+   <button class="close" onclick="closeModal('teacherModal')">×</button>
+  </div>
+
+  <form onsubmit="saveTeacher(event)">
+   <div class="form-grid">
+    <div class="form-group">
+     <label>Teacher Name</label>
+     <input id="tName" required>
+    </div>
+    <div class="form-group">
+     <label>Grade</label>
+     <select id="tGrade">
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Subject</label>
+     <input id="tSubject">
+    </div>
+    <div class="form-group">
+     <label>Class Teacher?</label>
+     <select id="tClass">
+      <option value="false">No</option>
+      <option value="true">Yes</option>
+     </select>
+    </div>
+   </div>
+   <div class="form-actions">
+    <button class="btn btn-primary">Save Teacher</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal" id="paymentModal">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h3>Record Payment</h3>
+   <button class="close" onclick="closeModal('paymentModal')">×</button>
+  </div>
+
+  <form onsubmit="savePayment(event)">
+   <div class="form-grid">
+    <div class="form-group">
+     <label>Admission Number</label>
+     <input id="pAdmission" required>
+    </div>
+    <div class="form-group">
+     <label>Amount (KES)</label>
+     <input id="pAmount" type="number" min="0" required>
+    </div>
+    <div class="form-group">
+     <label>Term</label>
+     <select id="pTerm">
+      <option>Term 1</option>
+      <option>Term 2</option>
+      <option>Term 3</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Payment Method</label>
+     <select id="pMethod">
+      <option>Cash</option>
+      <option>M-Pesa</option>
+      <option>Bank</option>
+      <option>Cheque</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Receipt Number</label>
+     <input id="pReceipt">
+    </div>
+    <div class="form-group">
+     <label>Payment Date</label>
+     <input id="pDate" type="date">
+    </div>
+   </div>
+
+   <div class="form-actions">
+    <button class="btn btn-green">Save Payment</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- FEE STRUCTURE -->
+<div class="modal" id="feeStructureModal">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h3>Fee Structure</h3>
+   <button class="close" onclick="closeModal('feeStructureModal')">×</button>
+  </div>
+
+  <form onsubmit="saveFeeStructure(event)">
+   <div class="form-grid">
+    <div class="form-group">
+     <label>Grade</label>
+     <select id="fsGrade">
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Term</label>
+     <select id="fsTerm">
+      <option>Term 1</option>
+      <option>Term 2</option>
+      <option>Term 3</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Tuition</label>
+     <input id="fsTuition" type="number" value="0">
+    </div>
+    <div class="form-group">
+     <label>Activity</label>
+     <input id="fsActivity" type="number" value="0">
+    </div>
+    <div class="form-group">
+     <label>Lunch</label>
+     <input id="fsLunch" type="number" value="0">
+    </div>
+    <div class="form-group">
+     <label>Other Charges</label>
+     <input id="fsOther" type="number" value="0">
+    </div>
+   </div>
+
+   <div class="form-actions">
+    <button class="btn btn-primary">Save Fee Structure</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- MARKS MODAL -->
+<div class="modal" id="marksModal">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h3>Enter Examination Mark</h3>
+   <button class="close" onclick="closeModal('marksModal')">×</button>
+  </div>
+
+  <form onsubmit="saveMark(event)">
+   <div class="form-grid">
+    <div class="form-group">
+     <label>Admission Number</label>
+     <input id="mAdmission" required>
+    </div>
+    <div class="form-group">
+     <label>Grade</label>
+     <select id="mGrade">
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Term</label>
+     <select id="mTerm">
+      <option>Term 1</option>
+      <option>Term 2</option>
+      <option>Term 3</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Subject</label>
+     <input id="mSubject" placeholder="e.g. Mathematics" required>
+    </div>
+    <div class="form-group">
+     <label>Score</label>
+     <input id="mScore" type="number" min="0" required>
+    </div>
+    <div class="form-group">
+     <label>Out Of</label>
+     <input id="mOutOf" type="number" value="50" min="1" required>
+    </div>
+   </div>
+
+   <div class="form-actions">
+    <button class="btn btn-primary">Save Mark</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- ATTENDANCE MODAL -->
+<div class="modal" id="attendanceModal">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h3>Record Attendance</h3>
+   <button class="close" onclick="closeModal('attendanceModal')">×</button>
+  </div>
+
+  <form onsubmit="saveAttendance(event)">
+   <div class="form-grid">
+    <div class="form-group">
+     <label>Admission Number</label>
+     <input id="aAdmission" required>
+    </div>
+    <div class="form-group">
+     <label>Grade</label>
+     <select id="aGrade">
+      <option>Grade 7</option>
+      <option>Grade 8</option>
+      <option>Grade 9</option>
+     </select>
+    </div>
+    <div class="form-group">
+     <label>Date</label>
+     <input id="aDate" type="date" required>
+    </div>
+    <div class="form-group">
+     <label>Status</label>
+     <select id="aStatus">
+      <option>Present</option>
+      <option>Absent</option>
+      <option>Late</option>
+      <option>Excused</option>
+     </select>
+    </div>
+    <div class="form-group full">
+     <label>Remark</label>
+     <textarea id="aRemark"></textarea>
+    </div>
+   </div>
+
+   <div class="form-actions">
+    <button class="btn btn-primary">Save Attendance</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- NEWSLETTER MODAL -->
+<div class="modal" id="newsletterModal">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h3>Create Newsletter</h3>
+   <button class="close" onclick="closeModal('newsletterModal')">×</button>
+  </div>
+
+  <form onsubmit="saveNewsletter(event)">
+   <div class="form-group">
+    <label>Newsletter Title</label>
+    <input id="nTitle" required>
+   </div>
+
+   <br>
+
+   <div class="form-group">
+    <label>Date</label>
+    <input id="nDate" type="date">
+   </div>
+
+   <br>
+
+   <div class="form-group">
+    <label>Message / Newsletter Content</label>
+    <textarea id="nContent" style="min-height:220px" required></textarea>
+   </div>
+
+   <div class="form-actions">
+    <button class="btn btn-purple">Save Newsletter</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- STATEMENT MODAL -->
+<div class="modal" id="statementModal">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h3>Fee Statement</h3>
+   <button class="close" onclick="closeModal('statementModal')">×</button>
+  </div>
+
+  <div class="form-group">
+   <label>Admission Number</label>
+   <input id="statementAdmission">
+  </div>
+
+  <br>
+
+  <button class="btn btn-primary" onclick="printStatement()">Generate & Print</button>
+ </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal" id="receiptModal">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h3>Print Receipt</h3>
+   <button class="close" onclick="closeModal('receiptModal')">×</button>
+  </div>
+
+  <div class="form-group">
+   <label>Receipt Number</label>
+   <input id="receiptSearch">
+  </div>
+
+  <br>
+
+  <button class="btn btn-orange" onclick="printReceipt()">Generate Receipt</button>
+ </div>
+</div>
+
+<script>
+/* =========================================================
+   KAPNANDA JUNIOR SCHOOL MANAGEMENT SYSTEM
+   ========================================================= */
+
+/*
+   OPTIONAL SUPABASE CONNECTION
+
+   Replace the two values below with your Supabase project
+   URL and Publishable/Anon key when ready.
+
+   DO NOT put your service_role/secret key here.
+*/
+
+const SUPABASE_URL = "";
+const SUPABASE_KEY = "";
+
+let onlineDB = null;
+
+if(SUPABASE_URL && SUPABASE_KEY && window.supabase){
+ try{
+   onlineDB = window.supabase.createClient(
+     SUPABASE_URL,
+     SUPABASE_KEY
+   );
+   document.getElementById("dbStatus").textContent="Online database";
+ }catch(e){
+   console.log("Supabase connection unavailable");
+ }
+}
+
+/* LOCAL DATABASE */
+
+const DB={
+ learners:JSON.parse(localStorage.getItem("kap_learners")||"[]"),
+ teachers:JSON.parse(localStorage.getItem("kap_teachers")||"[]"),
+ payments:JSON.parse(localStorage.getItem("kap_payments")||"[]"),
+ marks:JSON.parse(localStorage.getItem("kap_marks")||"[]"),
+ attendance:JSON.parse(localStorage.getItem("kap_attendance")||"[]"),
+ fees:JSON.parse(localStorage.getItem("kap_fees")||"[]"),
+ newsletters:JSON.parse(localStorage.getItem("kap_newsletters")||"[]")
+};
+
+function saveDB(){
+ localStorage.setItem("kap_learners",JSON.stringify(DB.learners));
+ localStorage.setItem("kap_teachers",JSON.stringify(DB.teachers));
+ localStorage.setItem("kap_payments",JSON.stringify(DB.payments));
+ localStorage.setItem("kap_marks",JSON.stringify(DB.marks));
+ localStorage.setItem("kap_attendance",JSON.stringify(DB.attendance));
+ localStorage.setItem("kap_fees",JSON.stringify(DB.fees));
+ localStorage.setItem("kap_newsletters",JSON.stringify(DB.newsletters));
+ updateDashboard();
+}
+
+/* NAVIGATION */
+
+function showPage(page,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const target=document.getElementById(page);
+ if(target)target.classList.add("active");
+
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+
+ const names={
+  dashboard:"Dashboard",
+  learners:"Learners",
+  teachers:"Teachers",
+  fees:"Fees & Payments",
+  marks:"Examinations",
+  analysis:"Exam Analysis",
+  attendance:"Attendance",
+  newsletter:"Newsletters",
+  reports:"Print Centre"
+ };
+
+ document.getElementById("pageTitle").textContent=names[page]||"School Management";
+ document.getElementById("sidebar").classList.remove("open");
+
+ if(page==="learners")renderLearners();
+ if(page==="teachers")renderTeachers();
+ if(page==="fees")renderPayments();
+ if(page==="marks")renderMarks();
+ if(page==="attendance")renderAttendance();
+ if(page==="newsletter")renderNewsletters();
+}
+
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+
+/* MODALS */
+
+function openModal(id){
+ document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id){
+ document.getElementById(id).classList.remove("show");
+}
+
+document.querySelectorAll(".modal").forEach(m=>{
+ m.addEventListener("click",e=>{
+  if(e.target===m)m.classList.remove("show");
+ });
+});
+
+/* HELPERS */
+
+function uid(){
+ return Date.now()+"_"+Math.random().toString(36).slice(2,8);
+}
+
+function esc(value){
+ return String(value??"")
+ .replace(/&/g,"&amp;")
+ .replace(/</g,"&lt;")
+ .replace(/>/g,"&gt;")
+ .replace(/"/g,"&quot;");
+}
+
+function money(n){
+ return "KES "+Number(n||0).toLocaleString();
+}
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+
+function academicGrade(score){
+ score=Number(score);
+
+ if(score>=41)return "EE1";
+ if(score>=36)return "EE2";
+ if(score>=31)return "ME1";
+ if(score>=25)return "ME2";
+ if(score>=21)return "AE1";
+ if(score>=15)return "AE2";
+ if(score>=6)return "BE1";
+ return "BE2";
+}
+
+function gradeMeaning(g){
+ const x={
+  EE1:"Excellent Experience 1",
+  EE2:"Excellent Experience 2",
+  ME1:"Meeting Expectation 1",
+  ME2:"Meeting Expectation 2",
+  AE1:"Approaching Expectation 1",
+  AE2:"Approaching Expectation 2",
+  BE1:"Below Expectation 1",
+  BE2:"Below Expectation 2"
+ };
+ return x[g]||"";
+}
+
+function intervention(g){
+ if(g==="BE2")return "Intensive support";
+ if(g==="BE1"||g==="AE2")return "Priority support";
+ if(g==="AE1")return "Targeted support";
+ return "Maintain progress";
+}
+
+/* DASHBOARD */
+
+function updateDashboard(){
+ document.getElementById("dashLearners").textContent=DB.learners.length;
+ document.getElementById("dashTeachers").textContent=DB.teachers.length;
+ document.getElementById("dashPayments").textContent=
+   DB.payments.reduce((a,b)=>a+Number(b.amount||0),0).toLocaleString();
+ document.getElementById("dashMarks").textContent=DB.marks.length;
+
+ document.getElementById("totalCollected").textContent=
+   money(DB.payments.reduce((a,b)=>a+Number(b.amount||0),0));
+
+ document.getElementById("paymentCount").textContent=DB.payments.length;
+}
+
+/* LEARNERS */
+
+function saveLearner(e){
+ e.preventDefault();
+
+ const admission=document.getElementById("lAdmission").value.trim();
+
+ if(DB.learners.some(x=>x.admission_no===admission)){
+  alert("This admission number already exists.");
+  return;
+ }
+
+ DB.learners.push({
+  id:uid(),
+  admission_no:admission,
+  full_name:document.getElementById("lName").value.trim(),
+  grade:document.getElementById("lGrade").value,
+  gender:document.getElementById("lGender").value,
+  guardian:document.getElementById("lGuardian").value.trim(),
+  phone:document.getElementById("lPhone").value.trim(),
+  created_at:new Date().toISOString()
+ });
+
+ saveDB();
+ e.target.reset();
+ closeModal("learnerModal");
+ renderLearners();
+ alert("Learner saved successfully.");
+}
+
+function renderLearners(){
+ const q=(document.getElementById("learnerSearch")?.value||"").toLowerCase();
+
+ const rows=DB.learners.filter(x=>
+   (x.full_name||"").toLowerCase().includes(q) ||
+   (x.admission_no||"").toLowerCase().includes(q)
+ );
+
+ document.getElementById("learnersTable").innerHTML=
+ rows.map(x=>`
+ <tr>
+  <td><b>${esc(x.admission_no)}</b></td>
+  <td>${esc(x.full_name)}</td>
+  <td>${esc(x.grade)}</td>
+  <td>${esc(x.gender)}</td>
+  <td>${esc(x.guardian)}</td>
+  <td>${esc(x.phone)}</td>
+  <td>
+   <button class="btn btn-red" onclick="deleteItem('learners','${x.id}')">Delete</button>
+  </td>
+ </tr>
+ `).join("") || `
+ <tr><td colspan="7" style="text-align:center;padding:30px">
+ No learners registered yet.
+ </td></tr>`;
+}
+
+/* TEACHERS */
+
+function saveTeacher(e){
+ e.preventDefault();
+
+ DB.teachers.push({
+  id:uid(),
+  teacher_name:document.getElementById("tName").value,
+  grade:document.getElementById("tGrade").value,
+  subject:document.getElementById("tSubject").value,
+  is_class_teacher:document.getElementById("tClass").value==="true",
+  created_at:new Date().toISOString()
+ });
+
+ saveDB();
+ e.target.reset();
+ closeModal("teacherModal");
+ renderTeachers();
+ alert("Teacher saved.");
+}
+
+function renderTeachers(){
+ document.getElementById("teachersTable").innerHTML=
+ DB.teachers.map(x=>`
+ <tr>
+  <td>${esc(x.teacher_name)}</td>
+  <td>${esc(x.grade)}</td>
+  <td>${esc(x.subject)}</td>
+  <td>
+   ${x.is_class_teacher
+   ?'<span class="badge badge-green">YES</span>'
+   :'<span class="badge badge-blue">NO</span>'}
+  </td>
+  <td>
+   <button class="btn btn-red" onclick="deleteItem('teachers','${x.id}')">Delete</button>
+  </td>
+ </tr>
+ `).join("")||`
+ <tr><td colspan="5" style="text-align:center;padding:30px">
+ No teachers registered.
+ </td></tr>`;
+}
+
+/* PAYMENTS */
+
+function savePayment(e){
+ e.preventDefault();
+
+ const receipt=document.getElementById("pReceipt").value ||
+   "RCP-"+Date.now();
+
+ DB.payments.push({
+  id:uid(),
+  admission_no:document.getElementById("pAdmission").value.trim(),
+  amount:Number(document.getElementById("pAmount").value),
+  term:document.getElementById("pTerm").value,
+  payment_date:document.getElementById("pDate").value||today(),
+  receipt_no:receipt,
+  method:document.getElementById("pMethod").value,
+  created_at:new Date().toISOString()
+ });
+
+ saveDB();
+ e.target.reset();
+ closeModal("paymentModal");
+ renderPayments();
+
+ alert("Payment saved. Receipt: "+receipt);
+}
+
+function renderPayments(){
+ const q=(document.getElementById("paymentSearch")?.value||"").toLowerCase();
+
+ const rows=DB.payments.filter(x=>
+  (x.admission_no||"").toLowerCase().includes(q) ||
+  (x.receipt_no||"").toLowerCase().includes(q)
+ );
+
+ document.getElementById("paymentsTable").innerHTML=
+ rows.map(x=>`
+ <tr>
+  <td>${esc(x.receipt_no)}</td>
+  <td>${esc(x.admission_no)}</td>
+  <td><b>${money(x.amount)}</b></td>
+  <td>${esc(x.term)}</td>
+  <td>${esc(x.payment_date)}</td>
+  <td>${esc(x.method)}</td>
+  <td>
+   <button class="btn btn-orange" onclick="printReceiptDirect('${x.id}')">Print</button>
+   <button class="btn btn-red" onclick="deleteItem('payments','${x.id}')">Delete</button>
+  </td>
+ </tr>
+ `).join("")||`
+ <tr><td colspan="7" style="text-align:center;padding:30px">
+ No payments recorded.
+ </td></tr>`;
+}
+
+/* FEE STRUCTURE */
+
+function saveFeeStructure(e){
+ e.preventDefault();
+
+ DB.fees.push({
+  id:uid(),
+  grade:document.getElementById("fsGrade").value,
+  term:document.getElementById("fsTerm").value,
+  tuition:Number(document.getElementById("fsTuition").value||0),
+  activity:Number(document.getElementById("fsActivity").value||0),
+  lunch:Number(document.getElementById("fsLunch").value||0),
+  other:Number(document.getElementById("fsOther").value||0)
+ });
+
+ saveDB();
+ e.target.reset();
+ closeModal("feeStructureModal");
+
+ alert("Fee structure saved.");
+}
+
+/* MARKS */
+
+function saveMark(e){
+ e.preventDefault();
+
+ const score=Number(document.getElementById("mScore").value);
+ const out=Number(document.getElementById("mOutOf").value);
+
+ if(score>out){
+  alert("Score cannot be greater than the maximum mark.");
+  return;
+ }
+
+ DB.marks.push({
+  id:uid(),
+  admission_no:document.getElementById("mAdmission").value.trim(),
+  grade:document.getElementById("mGrade").value,
+  term:document.getElementById("mTerm").value,
+  subject:document.getElementById("mSubject").value.trim(),
+  score:score,
+  out_of:out,
+  created_at:new Date().toISOString()
+ });
+
+ saveDB();
+ e.target.reset();
+ document.getElementById("mOutOf").value=50;
+ closeModal("marksModal");
+ renderMarks();
+
+ alert("Mark saved.");
+}
+
+function renderMarks(){
+ document.getElementById("marksTable").innerHTML=
+ DB.marks.map(x=>{
+  const normalized=Number(x.score)/Number(x.out_of)*50;
+  const g=academicGrade(normalized);
+
+  return `
+  <tr>
+   <td>${esc(x.admission_no)}</td>
+   <td>${esc(x.grade)}</td>
+   <td>${esc(x.term)}</td>
+   <td>${esc(x.subject)}</td>
+   <td>${x.score}</td>
+   <td>${x.out_of}</td>
+   <td><span class="badge badge-blue">${g}</span></td>
+   <td>
+    <button class="btn btn-red" onclick="deleteItem('marks','${x.id}')">Delete</button>
+   </td>
+  </tr>`;
+ }).join("")||`
+ <tr><td colspan="8" style="text-align:center;padding:30px">
+ No examination marks entered.
+ </td></tr>`;
+}
+
+/* ANALYSIS */
+
+function generateAnalysis(){
+ const grade=document.getElementById("reportGrade").value;
+ const term=document.getElementById("reportTerm").value;
+
+ const learners=DB.learners.filter(x=>x.grade===grade);
+
+ const results=[];
+
+ learners.forEach(learner=>{
+  const marks=DB.marks.filter(x=>
+   x.admission_no===learner.admission_no &&
+   x.grade===grade &&
+   x.term===term
+  );
+
+  let total=0;
+  let subjects=0;
+
+  marks.forEach(m=>{
+   total+=Number(m.score)/Number(m.out_of)*50;
+   subjects++;
+  });
+
+  results.push({
+   ...learner,
+   total:Math.round(total*100)/100,
+   subjects:subjects,
+   score50:subjects?total/subjects:0
+  });
+ });
+
+ results.sort((a,b)=>b.total-a.total);
+
+ const distribution={
+  EE1:0,EE2:0,ME1:0,ME2:0,
+  AE1:0,AE2:0,BE1:0,BE2:0
+ };
+
+ results.forEach(x=>{
+  distribution[academicGrade(x.score50)]++;
+ });
+
+ const totalMarks=results.length*50;
+ const classTotal=results.reduce((a,b)=>a+b.total,0);
+ const average=results.length?classTotal/results.length:0;
+
+ document.getElementById("analysisOutput").innerHTML=`
+
+ <div class="hero">
+  <h2>${grade} — ${term} Examination Analysis</h2>
+  <p>${results.length} learners • Maximum average score: 50</p>
+ </div>
+
+ <div class="cards">
+  <div class="card">
+   <div class="stat-label">LEARNERS</div>
+   <div class="stat-number">${results.length}</div>
+  </div>
+  <div class="card">
+   <div class="stat-label">CLASS AVERAGE / 50</div>
+   <div class="stat-number">${average.toFixed(2)}</div>
+  </div>
+  <div class="card">
+   <div class="stat-label">HIGHEST SCORE / 50</div>
+   <div class="stat-number">${results.length?Math.max(...results.map(x=>x.score50)).toFixed(2):"0"}</div>
+  </div>
+  <div class="card">
+   <div class="stat-label">LOWEST SCORE / 50</div>
+   <div class="stat-number">${results.length?Math.min(...results.map(x=>x.score50)).toFixed(2):"0"}</div>
+  </div>
+ </div>
+
+ <div class="table-card">
+  <div class="table-head">
+   <b>Grade Distribution</b>
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Grade</th>
+      <th>Learners</th>
+      <th>Percentage</th>
+      <th>Interpretation</th>
+     </tr>
+    </thead>
+
+    <tbody>
+     ${Object.keys(distribution).map(g=>{
+      const n=distribution[g];
+      const pct=results.length?(n/results.length*100).toFixed(2):"0.00";
+      return `
+      <tr>
+       <td><b>${g}</b></td>
+       <td>${n}</td>
+       <td>${pct}%</td>
+       <td>${gradeMeaning(g)}</td>
+      </tr>`;
+     }).join("")}
+
+     <tr>
+      <td><b>TOTAL</b></td>
+      <td><b>${results.length}</b></td>
+      <td><b>100%</b></td>
+      <td>All learners</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <br>
+
+ <div class="table-card">
+  <div class="table-head">
+   <b>Ranked Learner Performance</b>
+   <button class="btn btn-primary no-print" onclick="printAnalysis()">🖨️ Print Analysis</button>
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Rank</th>
+      <th>Admission</th>
+      <th>Learner</th>
+      <th>Subjects</th>
+      <th>Total</th>
+      <th>Score / 50</th>
+      <th>Grade</th>
+      <th>Intervention</th>
+     </tr>
+    </thead>
+
+    <tbody>
+     ${results.map((x,i)=>{
+      const g=academicGrade(x.score50);
+      return `
+      <tr>
+       <td><b>${i+1}</b></td>
+       <td>${esc(x.admission_no)}</td>
+       <td>${esc(x.full_name)}</td>
+       <td>${x.subjects}</td>
+       <td>${x.total.toFixed(2)}</td>
+       <td>${x.score50.toFixed(2)}</td>
+       <td><span class="badge badge-blue">${g}</span></td>
+       <td>${intervention(g)}</td>
+      </tr>`;
+     }).join("")}
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <br>
+
+ <div class="card">
+  <h3>Overall Class Performance</h3>
+  <p>
+   The class average is <b>${average.toFixed(2)}/50</b>.
+   Learners requiring additional academic support should be
+   identified using the intervention groups above.
+  </p>
+ </div>
+ `;
+}
+
+function printAnalysis(){
+ const output=document.getElementById("analysisOutput").innerHTML;
+
+ document.getElementById("printArea").innerHTML=`
+ <div class="school-heading">
+  <h1>KAPNANDA JUNIOR SCHOOL</h1>
+  <h2>EXAMINATION ANALYSIS</h2>
+  <p>Academic Performance Report</p>
+ </div>
+ ${output}
+ `;
+
+ printElement("printArea");
+}
+
+/* ATTENDANCE */
+
+function saveAttendance(e){
+ e.preventDefault();
+
+ DB.attendance.push({
+  id:uid(),
+  admission_no:document.getElementById("aAdmission").value.trim(),
+  grade:document.getElementById("aGrade").value,
+  attendance_date:document.getElementById("aDate").value||today(),
+  status:document.getElementById("aStatus").value,
+  remark:document.getElementById("aRemark").value
+ });
+
+ saveDB();
+ e.target.reset();
+ closeModal("attendanceModal");
+ renderAttendance();
+
+ alert("Attendance saved.");
+}
+
+function renderAttendance(){
+ document.getElementById("attendanceTable").innerHTML=
+ DB.attendance.slice().reverse().map(x=>`
+ <tr>
+  <td>${esc(x.attendance_date)}</td>
+  <td>${esc(x.admission_no)}</td>
+  <td>${esc(x.grade)}</td>
+  <td>
+   <span class="badge ${
+    x.status==="Present"?"badge-green":
+    x.status==="Absent"?"badge-red":"badge-orange"
+   }">${esc(x.status)}</span>
+  </td>
+  <td>${esc(x.remark)}</td>
+  <td>
+   <button class="btn btn-red" onclick="deleteItem('attendance','${x.id}')">Delete</button>
+  </td>
+ </tr>
+ `).join("")||`
+ <tr><td colspan="6" style="text-align:center;padding:30px">
+ No attendance records.
+ </td></tr>`;
+}
+
+/* NEWSLETTERS */
+
+function saveNewsletter(e){
+ e.preventDefault();
+
+ DB.newsletters.push({
+  id:uid(),
+  title:document.getElementById("nTitle").value,
+  date:document.getElementById("nDate").value||today(),
+  content:document.getElementById("nContent").value,
+  created_at:new Date().toISOString()
+ });
+
+ saveDB();
+ e.target.reset();
+ closeModal("newsletterModal");
+ renderNewsletters();
+
+ alert("Newsletter saved.");
+}
+
+function renderNewsletters(){
+ document.getElementById("newsletterList").innerHTML=
+ DB.newsletters.slice().reverse().map(x=>`
+ <div class="card" style="margin-bottom:15px">
+  <div style="display:flex;justify-content:space-between;gap:10px">
+   <div>
+    <h3>${esc(x.title)}</h3>
+    <small>${esc(x.date)}</small>
+   </div>
+
+   <div>
+    <button class="btn btn-purple" onclick="printNewsletter('${x.id}')">🖨️ Print</button>
+    <button class="btn btn-red" onclick="deleteItem('newsletters','${x.id}')">Delete</button>
+   </div>
+  </div>
+
+  <hr>
+
+  <div style="white-space:pre-wrap;line-height:1.6">
+   ${esc(x.content)}
+  </div>
+ </div>
+ `).join("")||`
+ <div class="card">
+  <p>No newsletters created yet.</p>
+ </div>`;
+}
+
+/* PRINT NEWSLETTER */
+
+function printNewsletter(id){
+ const n=DB.newsletters.find(x=>x.id===id);
+ if(!n)return;
+
+ document.getElementById("printArea").innerHTML=`
+ <div class="school-heading">
+  <h1>KAPNANDA JUNIOR SCHOOL</h1>
+  <h2>${esc(n.title)}</h2>
+  <p>${esc(n.date)}</p>
+ </div>
+
+ <div style="font-size:16px;line-height:1.8;white-space:pre-wrap">
+ ${esc(n.content)}
+ </div>
+
+ <br><br>
+
+ <div style="border-top:1px solid #ccc;padding-top:15px;text-align:center">
+  <b>Kapnanda Junior School</b><br>
+  Strive to Excel
+ </div>
+ `;
+
+ printElement("printArea");
+}
+
+/* RECEIPT */
+
+function printReceipt(){
+ const number=document.getElementById("receiptSearch").value.trim();
+
+ const p=DB.payments.find(x=>x.receipt_no===number);
+
+ if(!p){
+  alert("Receipt not found.");
+  return;
+ }
+
+ closeModal("receiptModal");
+ printPayment(p);
+}
+
+function printReceiptDirect(id){
+ const p=DB.payments.find(x=>x.id===id);
+ if(p)printPayment(p);
+}
+
+function printPayment(p){
+
+ const learner=DB.learners.find(x=>x.admission_no===p.admission_no);
+
+ document.getElementById("printArea").innerHTML=`
+ <div style="max-width:700px;margin:auto;border:2px solid #075985;padding:25px">
+
+  <div class="school-heading">
+   <h1>KAPNANDA JUNIOR SCHOOL</h1>
+   <h2>OFFICIAL FEE PAYMENT RECEIPT</h2>
+   <p>Strive to Excel</p>
+  </div>
+
+  <table style="min-width:0">
+   <tr>
+    <td><b>Receipt No.</b></td>
+    <td>${esc(p.receipt_no)}</td>
+   </tr>
+   <tr>
+    <td><b>Date</b></td>
+    <td>${esc(p.payment_date)}</td>
+   </tr>
+   <tr>
+    <td><b>Admission No.</b></td>
+    <td>${esc(p.admission_no)}</td>
+   </tr>
+   <tr>
+    <td><b>Learner</b></td>
+    <td>${esc(learner?.full_name||"")}</td>
+   </tr>
+   <tr>
+    <td><b>Term</b></td>
+    <td>${esc(p.term)}</td>
+   </tr>
+   <tr>
+    <td><b>Payment Method</b></td>
+    <td>${esc(p.method)}</td>
+   </tr>
+   <tr>
+    <td><b>Amount Paid</b></td>
+    <td><strong>${money(p.amount)}</strong></td>
+   </tr>
+  </table>
+
+  <br>
+
+  <p style="text-align:center">
+   Thank you for your payment.
+  </p>
+
+  <br><br>
+
+  <div style="display:flex;justify-content:space-between">
+   <span>Parent/Guardian Signature</span>
+   <span>School Official</span>
+  </div>
+
+ </div>
+ `;
+
+ printElement("printArea");
+}
+
+/* STATEMENT */
+
+function printStatement(){
+ const adm=document.getElementById("statementAdmission").value.trim();
+
+ const learner=DB.learners.find(x=>x.admission_no===adm);
+ const payments=DB.payments.filter(x=>x.admission_no===adm);
+
+ if(!learner){
+  alert("Learner not found.");
+  return;
+ }
+
+ const total=payments.reduce((a,b)=>a+Number(b.amount||0),0);
+
+ document.getElementById("printArea").innerHTML=`
+ <div class="school-heading">
+  <h1>KAPNANDA JUNIOR SCHOOL</h1>
+  <h2>FEE STATEMENT</h2>
+  <p>Strive to Excel</p>
+ </div>
+
+ <p><b>Learner:</b> ${esc(learner.full_name)}</p>
+ <p><b>Admission No:</b> ${esc(learner.admission_no)}</p>
+ <p><b>Grade:</b> ${esc(learner.grade)}</p>
+
+ <table>
+  <thead>
+   <tr>
+    <th>Date</th>
+    <th>Receipt</th>
+    <th>Term</th>
+    <th>Method</th>
+    <th>Amount</th>
+   </tr>
+  </thead>
+
+  <tbody>
+   ${payments.map(p=>`
+    <tr>
+     <td>${esc(p.payment_date)}</td>
+     <td>${esc(p.receipt_no)}</td>
+     <td>${esc(p.term)}</td>
+     <td>${esc(p.method)}</td>
+     <td>${money(p.amount)}</td>
+    </tr>
+   `).join("")}
+
+   <tr>
+    <td colspan="4"><b>TOTAL PAID</b></td>
+    <td><b>${money(total)}</b></td>
+   </tr>
+  </tbody>
+ </table>
+ `;
+
+ closeModal("statementModal");
+ printElement("printArea");
+}
+
+/* PRINT LEARNERS */
+
+function printLearners(){
+
+ document.getElementById("printArea").innerHTML=`
+ <div class="school-heading">
+  <h1>KAPNANDA JUNIOR SCHOOL</h1>
+  <h2>LEARNER REGISTER</h2>
+ </div>
+
+ <table>
+  <thead>
+   <tr>
+    <th>No.</th>
+    <th>Admission</th>
+    <th>Learner Name</th>
+    <th>Grade</th>
+    <th>Gender</th>
+    <th>Guardian</th>
+    <th>Phone</th>
+   </tr>
+  </thead>
+
+  <tbody>
+   ${DB.learners.map((x,i)=>`
+    <tr>
+     <td>${i+1}</td>
+     <td>${esc(x.admission_no)}</td>
+     <td>${esc(x.full_name)}</td>
+     <td>${esc(x.grade)}</td>
+     <td>${esc(x.gender)}</td>
+     <td>${esc(x.guardian)}</td>
+     <td>${esc(x.phone)}</td>
+    </tr>
+   `).join("")}
+  </tbody>
+ </table>
+ `;
+
+ printElement("printArea");
+}
+
+/* PRINT ENGINE */
+
+function printElement(id){
+
+ const content=document.getElementById(id).innerHTML;
+
+ const win=window.open("","_blank");
+
+ if(!win){
+  alert("Please allow pop-ups in Chrome to print.");
+  return;
+ }
+
+ win.document.write(`
+ <!DOCTYPE html>
+ <html>
+ <head>
+ <title>Kapnanda Junior School</title>
+
+ <style>
+ body{
+  font-family:Arial,Helvetica,sans-serif;
+  margin:20px;
+  color:#111;
+ }
+ table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+ }
+ th,td{
+  border:1px solid #555;
+  padding:8px;
+  text-align:left;
+ }
+ th{
+  background:#eee;
+ }
+ .school-heading{
+  text-align:center;
+  border-bottom:3px solid #075985;
+  padding-bottom:12px;
+  margin-bottom:20px;
+ }
+ .school-heading h1{
+  color:#075985;
+  margin:0;
+ }
+ @page{
+  size:A4;
+  margin:12mm;
+ }
+ </style>
+
+ </head>
+ <body>
+ ${content}
+ </body>
+ </html>
+ `);
+
+ win.document.close();
+
+ setTimeout(()=>{
+  win.focus();
+  win.print();
+ },500);
+}
+
+/* DELETE */
+
+function deleteItem(type,id){
+
+ if(!confirm("Delete this record?"))return;
+
+ const index=DB[type].findIndex(x=>x.id===id);
+
+ if(index>=0){
+  DB[type].splice(index,1);
+  saveDB();
+ }
+
+ if(type==="learners")renderLearners();
+ if(type==="teachers")renderTeachers();
+ if(type==="payments")renderPayments();
+ if(type==="marks")renderMarks();
+ if(type==="attendance")renderAttendance();
+ if(type==="newsletters")renderNewsletters();
+}
+
+/* INITIALIZATION */
+
+document.getElementById("pDate").value=today();
+document.getElementById("aDate").value=today();
+document.getElementById("nDate").value=today();
+
+updateDashboard();
+renderLearners();
+renderTeachers();
+renderPayments();
+renderMarks();
+renderAttendance();
+renderNewsletters();
+
+/* KEYBOARD SHORTCUT */
+
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey && e.key==="p"){
+  e.preventDefault();
+ }
+});
+
+</script>
+
+</body>
+</html>
